@@ -415,14 +415,15 @@ dialog::backdrop{background:rgba(0,11,38,.5)}
     <section class="card" id="onlinePanel">
       <p class="eyebrow">Disponibilità in tempo reale</p>
       <h3>Prenota dall’agenda della clinica</h3>
-      <p class="meta">Vedi gli orari davvero liberi e la prenotazione entra subito nella nostra agenda. Ti arriva la conferma via email.</p>
+      <p class="meta">Scegli la sede e il trattamento, vedi gli orari davvero liberi e la prenotazione entra subito nella nostra agenda. Ti arriva la conferma via email.</p>
       <div class="seg" id="obSede" style="margin-top:12px">
         <input type="radio" name="obs" id="obs0" value="0" checked><label for="obs0">Firenze<br>Tanucci</label>
         <input type="radio" name="obs" id="obs1" value="1"><label for="obs1">Firenze<br>Cento Stelle</label>
         <input type="radio" name="obs" id="obs2" value="2"><label for="obs2">Spezzano A.<br>(CS)</label>
       </div>
+      <div class="btnrow"><a class="btn full" id="obOpen" href="#" target="_blank" rel="noopener">Vedi i posti liberi e prenota</a></div>
+      <p class="hint" style="margin-top:8px">Oppure prenota qui sotto, senza uscire dall’app.</p>
       <div class="booking-frame" id="obFrameWrap"></div>
-      <div class="btnrow"><a class="btn full" id="obOpen" href="#" target="_blank" rel="noopener">Apri la prenotazione a schermo intero</a></div>
       <p class="hint">Dopo aver prenotato, la segreteria ti manda su WhatsApp il link per aggiungere l’appuntamento al calendario del telefono.</p>
     </section>
 
@@ -1111,11 +1112,12 @@ function receiveAppt(){
 /* prenotazione online con disponibilità reale (AppuntamentiOnline / Quaderno Elettronico)
    Inserire qui gli indirizzi delle pagine di prenotazione: uno per sede, oppure lo stesso per tutte. */
 const BOOKING_URLS = [
-  "", // Firenze · Tanucci
-  "", // Firenze · Cento Stelle
-  ""  // Spezzano A. (CS)
+  "https://www.appuntamentionline.it/public/cliniche-dentali-nicastro/", // Firenze · Tanucci
+  "https://www.appuntamentionline.it/public/cliniche-dentali-nicastro/", // Firenze · Cento Stelle
+  "https://www.appuntamentionline.it/public/cliniche-dentali-nicastro/"  // Spezzano A. (CS)
 ];
 function renderBooking(){
+  document.getElementById("obSede").hidden = new Set(BOOKING_URLS.filter(Boolean)).size<=1;
   const i=+document.querySelector('input[name=obs]:checked').value, url=BOOKING_URLS[i]||BOOKING_URLS.find(Boolean)||"";
   const wrap=document.getElementById("obFrameWrap"), open=document.getElementById("obOpen");
   if(!url){

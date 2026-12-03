@@ -1,6 +1,6 @@
 // Service worker: tiene l'app disponibile anche senza connessione.
 // Ogni volta che si pubblica una nuova versione dell'app, aumentare il numero qui sotto.
-const VERSION = "nicastro-app-v2";
+const VERSION = "nicastro-app-v3";
 const FILES = [
   "./",
   "./index.html",
