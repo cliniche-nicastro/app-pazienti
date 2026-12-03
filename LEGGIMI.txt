@@ -1,0 +1,41 @@
+APP PAZIENTI – CLINICHE DENTALI NICASTRO
+Istruzioni per chi gestisce il sito clinichedentalinicastro.it
+================================================================
+
+COSA C'È IN QUESTA CARTELLA
+- index.html ............ l'app (un'unica pagina, nessun database)
+- manifest.webmanifest .. nome, colori e icone per "Aggiungi alla schermata Home"
+- sw.js ................. service worker: tiene l'app disponibile anche offline
+- assets/ ............... logo e fotografie
+- icons/ ................ icone per iPhone, Android e scheda del browser
+
+COME PUBBLICARLA
+1. Caricare l'intera cartella "app" nella radice del sito, così che l'indirizzo sia:
+      https://clinichedentalinicastro.it/app/
+   (va bene anche un'altra cartella o un sottodominio: tutti i percorsi sono relativi.)
+2. Il sito deve essere in HTTPS: senza HTTPS l'installazione e la modalità offline non funzionano.
+3. Il server deve inviare manifest.webmanifest con tipo "application/manifest+json"
+   (la maggior parte dei server lo fa già; su Apache, se serve, aggiungere nel .htaccess:
+      AddType application/manifest+json .webmanifest ).
+4. Non servono database, PHP o plugin WordPress: sono solo file statici.
+
+CONTROLLO DOPO LA PUBBLICAZIONE
+- Da iPhone con Safari: aprire l'indirizzo, Condividi > Aggiungi alla schermata Home.
+  Deve comparire l'icona con il logo e il nome "Nicastro".
+- Da Android con Chrome: deve comparire il riquadro "Installa l'app" nella Home dell'app.
+- Provare il tasto "Invia su WhatsApp" nella scheda Prenota: deve aprire la chat con 351 385 8998.
+
+QUANDO SI AGGIORNA L'APP
+- Sostituire i file modificati e, in sw.js, aumentare il numero di versione
+  (es. "nicastro-app-v1" -> "nicastro-app-v2"). Così i telefoni scaricano la nuova versione.
+
+PRIVACY
+- L'app non invia dati a nessun server e non usa cookie di profilazione né statistiche.
+- Profilo, familiari, date dei richiami e codici restano salvati solo nel browser del paziente
+  (archiviazione locale del dispositivo). Le prenotazioni partono come messaggi WhatsApp
+  scritti dal paziente stesso.
+- Conviene comunque citare l'app nell'informativa privacy del sito, con queste informazioni.
+
+DOVE METTERE IL LINK
+- Pulsante "Scarica l'app" o "La nostra app" nel menu del sito.
+- QR code (file qr-app.png nel pacchetto) da stampare in sala d'attesa e alla reception.

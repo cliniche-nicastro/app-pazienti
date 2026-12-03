@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cliniche Dentali Nicastro</title>
+<meta name="description" content="App dei pazienti delle Cliniche Dentali Nicastro: prenota la prima visita, sedi e orari, richiami di igiene della famiglia e codici ricevuti dalla clinica.">
+<meta name="theme-color" content="#216F99">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nicastro">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: colonna app da telefono, viste a schede con barra in basso; tono editoriale della brochure (serif, archi, numeri romani) */
+:root{
+  --ink:#000B26;      /* testo e titoli */
+  --deep:#216F99;     /* blu istituzionale, azioni */
+  --sky:#3398CD;      /* accento */
+  --mist:#E3F8FC;     /* fondi tenui */
+  --paper:#F8F4F4;    /* carta */
+  --slate:#557C8F;    /* testo secondario */
+  --line:rgba(85,124,143,.22);
+  --card:#ffffff;
+  --ok:#1f8a5b; --warn:#b5731d; --closed:#9a3b3b;
+  --display:"Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --body:"Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r:18px;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#e9eef1;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--deep)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.app{max-width:500px;margin:0 auto;min-height:100%;background:var(--paper);position:relative;padding-bottom:calc(84px + env(safe-area-inset-bottom));box-shadow:0 0 60px rgba(0,11,38,.08)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:rgba(248,244,244,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top img{width:34px;height:34px}
+.top .brand{font-family:var(--display);font-size:20px;font-weight:600;line-height:1}
+.top .brand small{display:block;font-family:var(--body);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--slate);font-weight:600;margin-top:3px}
+.top .sos{margin-left:auto;font-size:12px;font-weight:700;color:var(--closed);text-decoration:none;border:1px solid rgba(154,59,59,.35);padding:6px 10px;border-radius:999px;background:#fff}
+
+.view{display:none;padding:18px 18px 8px}
+.view.on{display:block}
+.eyebrow{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--slate);font-weight:700;margin:0 0 6px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0;line-height:1.08}
+h1{font-size:38px}
+h2{font-size:29px;margin-bottom:6px}
+h3{font-size:21px}
+.lede{color:var(--slate);margin:6px 0 0;max-width:60ch}
+em.tag{font-family:var(--display);font-style:italic;color:var(--deep);font-size:20px}
+section{margin:26px 0}
+.stack{display:grid;gap:12px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:end}
+.arch{border-radius:999px 999px 14px 14px;background:linear-gradient(180deg,#9ABDD0,#83C1ED);overflow:hidden;aspect-ratio:3/4;display:flex;align-items:flex-end}
+.arch img{width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.stats b{font-family:var(--display);font-size:28px;font-weight:600;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.stats span{font-size:11.5px;color:var(--slate);line-height:1.3;display:block;margin-top:4px}
+
+/* actions */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 18px;font-weight:700;font-size:14.5px;text-decoration:none;cursor:pointer;background:var(--deep);color:#fff;transition:transform .15s,background .15s}
+.btn:hover{background:#1a5e83}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--deep);border:1px solid var(--line)}
+.btn.wa{background:#1f8a5b}
+.btn.wa:hover{background:#18744c}
+.btn.full{width:100%}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:6px;min-height:104px;cursor:pointer;text-align:left;transition:border-color .15s, transform .15s}
+.tile:hover{border-color:var(--sky)}
+.tile:active{transform:scale(.98)}
+.tile .ic{width:30px;height:30px;border-radius:10px;background:var(--mist);display:grid;place-items:center;color:var(--deep)}
+.tile .ic svg{width:17px;height:17px}
+.tile b{font-size:14.5px}
+.tile span{font-size:12.5px;color:var(--slate);line-height:1.35}
+.tile.primary{background:var(--deep);color:#fff;border-color:var(--deep)}
+.tile.primary span{color:#cfe6f3}
+.tile.primary .ic{background:rgba(255,255,255,.16);color:#fff}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.urgent{background:#fff;border:1px solid rgba(154,59,59,.28);border-left:4px solid var(--closed);border-radius:14px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center}
+.urgent p{margin:0;font-size:13.5px}
+.urgent b{display:block;font-size:14px}
+.urgent a{margin-left:auto;white-space:nowrap}
+
+/* stato sedi */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.open{color:var(--ok);background:rgba(31,138,91,.1)}
+.pill.soon{color:var(--warn);background:rgba(181,115,29,.12)}
+.pill.closed{color:var(--closed);background:rgba(154,59,59,.09)}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.mini-sede{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:10px}
+.mini-sede:last-child{border-bottom:0}
+.mini-sede b{font-size:14px}
+.mini-sede small{display:block;color:var(--slate);font-size:12px}
+
+/* quote */
+.quotes{display:grid;grid-auto-flow:column;grid-auto-columns:82%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -18px;padding-left:18px;padding-right:18px}
+.quote{scroll-snap-align:start;background:var(--mist);border-radius:var(--r);padding:16px}
+.quote p{font-family:var(--display);font-size:19px;font-style:italic;margin:0 0 10px;line-height:1.25}
+.quote small{font-size:12px;color:var(--slate);font-weight:600}
+
+/* piramide trattamenti */
+.pyr{display:grid;gap:6px;justify-items:center;margin-top:14px}
+.pyr button{border:0;cursor:pointer;color:#fff;padding:12px 10px;border-radius:12px;text-align:center;font-weight:700;font-size:13.5px;line-height:1.25;transition:filter .15s, transform .15s}
+.pyr button small{display:block;font-weight:500;font-size:11.5px;opacity:.88}
+.pyr button:hover{filter:brightness(1.07)}
+.pyr button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.pyr .l4{width:46%;background:#83C1ED;color:var(--ink)}
+.pyr .l3{width:64%;background:#3398CD}
+.pyr .l2{width:82%;background:#216F99}
+.pyr .l1{width:100%;background:#000B26}
+.pyr-note{text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--slate);font-weight:700;margin-top:8px}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+details+details{margin-top:10px}
+summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary .num{font-family:var(--display);font-style:italic;color:var(--sky);font-size:20px;width:22px}
+summary b{font-size:15px;display:block}
+summary small{color:var(--slate);font-size:12.5px;display:block}
+summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--slate);border-bottom:2px solid var(--slate);transform:rotate(45deg);transition:transform .2s;flex:none}
+details[open] summary::after{transform:rotate(-135deg)}
+.dbody{padding:0 16px 16px;border-top:1px solid var(--line)}
+.dbody p{margin:12px 0 0;max-width:62ch}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:14px}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--mist);color:var(--deep);font-weight:700;font-size:12px;display:grid;place-items:center}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.facts div{background:var(--mist);border-radius:12px;padding:10px;text-align:center}
+.facts b{font-family:var(--display);font-size:24px;display:block;line-height:1}
+.facts span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--mist);color:var(--deep);font-weight:600}
+.tellshow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tellshow div{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;color:var(--slate)}
+.tellshow b{display:block;font-family:var(--display);font-size:20px;color:var(--ink)}
+
+/* form */
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
+.inp:focus{border-color:var(--sky);outline:none;box-shadow:0 0 0 3px rgba(51,152,205,.18)}
+textarea.inp{min-height:76px;resize:vertical}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;line-height:1.25}
+.seg input:checked+label{background:var(--deep);border-color:var(--deep);color:#fff}
+.seg input:focus-visible+label{outline:2px solid var(--sky);outline-offset:2px}
+.choice{display:flex;flex-wrap:wrap;gap:6px}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice label{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.choice input:checked+label{background:var(--mist);border-color:var(--sky);color:var(--deep)}
+.choice input:focus-visible+label{outline:2px solid var(--sky);outline-offset:2px}
+.preview{background:var(--mist);border-radius:14px;padding:14px;font-size:13.5px;white-space:pre-wrap;color:var(--ink);border:1px dashed rgba(33,111,153,.35)}
+.hint{font-size:12px;color:var(--slate);margin:6px 0 0}
+.err{color:var(--closed);font-size:12.5px;font-weight:600;margin-top:6px;display:none}
+
+/* sedi */
+.sede-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hours{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.hours td{padding:6px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;color:var(--slate)}
+.hours tr.today td{font-weight:700;color:var(--ink)}
+.hours tr.today td:first-child::after{content:" · oggi";color:var(--sky);font-weight:600}
+.meta{font-size:13px;color:var(--slate);margin-top:8px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btnrow .btn{padding:10px 14px;font-size:13.5px}
+.photo{border-radius:var(--r);overflow:hidden}
+
+/* per te */
+.due{display:flex;gap:14px;align-items:center}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:24px;line-height:1;text-align:center}
+.ring b small{display:block;font-family:var(--body);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);font-weight:700}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.check:last-of-type{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--deep);flex:none;margin-top:1px}
+.result{margin-top:12px;border-radius:14px;padding:14px;background:var(--mist);font-size:14px}
+.list2{columns:2;column-gap:14px;font-size:13px;margin:10px 0 0;padding-left:18px;color:var(--ink)}
+.list2 li{break-inside:avoid;margin-bottom:4px}
+
+/* team */
+.doc{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:end}
+.doc .arch{aspect-ratio:3/4}
+.people{display:grid;gap:0}
+.person{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.person:last-child{border-bottom:0}
+.person b{font-size:14px}
+.person span{font-size:12.5px;color:var(--slate);text-align:right}
+.back{background:none;border:0;color:var(--deep);font-weight:700;cursor:pointer;padding:0;margin-bottom:12px;font-size:14px}
+
+/* nav */
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:500px;z-index:6;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;text-decoration:none;color:var(--slate);font-size:11px;font-weight:600;border-radius:12px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current="page"]{color:var(--deep)}
+nav.tabs a[aria-current="page"] svg{stroke-width:2.2}
+nav.tabs a.cta span.dot{background:var(--deep);color:#fff;border-radius:14px;width:44px;height:30px;display:grid;place-items:center;margin-bottom:-1px}
+nav.tabs a.cta svg{width:19px;height:19px}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .2s;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.btn.sm{padding:7px 12px;font-size:12.5px}
+dialog{border:0;border-radius:22px;padding:0;width:calc(100% - 32px);max-width:440px;box-shadow:0 30px 80px rgba(0,11,38,.3);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(0,11,38,.5)}
+.dlg{padding:20px;display:grid;gap:12px}
+.member{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center}
+.member .ring{width:62px;height:62px}
+.member .ring b{font-size:19px}
+.member .ring b small{font-size:8px}
+.member h3{font-size:20px}
+.member .meta{margin-top:2px}
+.member .btnrow{grid-column:1 / -1;margin-top:2px}
+.member.bday{border-color:var(--sky);background:linear-gradient(180deg,#fff,var(--mist))}
+.badge{display:inline-block;font-size:11px;font-weight:700;color:var(--deep);background:var(--mist);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.member.bday .badge{background:var(--deep);color:#fff}
+.code-in{text-transform:uppercase;letter-spacing:.05em;font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.wcard{border:1px dashed rgba(33,111,153,.45);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;background:#fff}
+.wcard .c{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:700;font-size:15px;letter-spacing:.04em}
+.wcard small{display:block;color:var(--slate);font-size:12px}
+.wcard .acts{margin-left:auto;display:flex;gap:6px}
+.bigcode{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:700;font-size:28px;letter-spacing:.06em;padding:22px 10px;border-radius:16px;background:#fff;border:2px dashed var(--sky);word-break:break-all}
+
+.next-appt{background:var(--ink);color:#fff;border-color:var(--ink);margin-top:18px;display:grid;gap:10px}
+.next-appt .meta{color:#c9dbe6}
+.next-appt .eyebrow{color:#9ABDD0;margin:0}
+.next-appt .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.appt{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}
+.appt .cal{width:58px;border-radius:12px;overflow:hidden;border:1px solid var(--line);text-align:center;background:#fff}
+.appt .cal small{display:block;background:var(--deep);color:#fff;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:3px 0}
+.appt .cal b{display:block;font-family:var(--display);font-size:26px;line-height:1.15;padding:2px 0 4px}
+.appt h3{font-size:19px}
+.appt .btnrow{grid-column:1 / -1;margin-top:0}
+.appt.past{opacity:.6}
+.appt-when{font-family:var(--display);font-size:22px;line-height:1.2;color:var(--deep)}
+
+.booking-frame{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.booking-frame iframe{display:block;width:100%;height:640px;border:0}
+.booking-frame .ph{padding:18px;font-size:13.5px;color:var(--slate)}
+.foot{font-size:11px;color:var(--slate);text-align:center;padding:18px 10px 6px;line-height:1.5}
+@media (max-width:360px){h1{font-size:33px}.hero{grid-template-columns:1fr 120px}.list2{columns:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img src="assets/logo.png" alt="Logo Cliniche Dentali Nicastro">
+    <div class="brand">Cliniche Dentali Nicastro<small>Dentisti dal 1990</small></div>
+    <a class="sos" href="#urgenza">Urgenza</a>
+  </header>
+
+  <!-- HOME -->
+  <main>
+  <div class="view" id="v-home">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Firenze · Spezzano A.</p>
+        <h1>Il tuo sorriso, curato per tutta la vita</h1>
+        <p class="lede"><em class="tag">Dove il sorriso diventa un’opera d’arte.</em></p>
+      </div>
+      <div class="arch"><img src="assets/dottore.webp" alt="Dott. Massimiliano Nicastro"></div>
+    </div>
+    <div class="stats">
+      <div><b>35+</b><span>anni di esperienza</span></div>
+      <div><b>20.000+</b><span>pazienti sorridenti</span></div>
+      <div><b>3</b><span>sedi tra Firenze e Calabria</span></div>
+    </div>
+
+    <section class="card next-appt" id="nextAppt" hidden></section>
+
+    <section class="quick">
+      <a class="tile primary" href="#prenota">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+        <b>Prenota la prima visita</b><span>Visita completa, foto e diagnosi in una seduta</span>
+      </a>
+      <a class="tile" href="#sedi">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+        <b>Sedi e orari</b><span id="home-open">Chi è aperto adesso</span>
+      </a>
+      <a class="tile" href="#cure">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 16H3z"/><path d="M7.5 11h9M5.2 15h13.6"/></svg></span>
+        <b>I trattamenti</b><span>Prevenzione, cura, impianti, estetica</span>
+      </a>
+      <a class="tile" href="#soggiorno">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 16l20-6-3-3-6 2-5-4-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/></svg></span>
+        <b>Vieni da lontano?</b><span>Hotel, transfer e cure in pochi giorni</span>
+      </a>
+    </section>
+
+    <section class="card install" id="installCard" hidden>
+      <div class="row" style="align-items:flex-start">
+        <img src="icons/icon-192.png" alt="" style="width:46px;height:46px;border-radius:12px;border:1px solid var(--line)">
+        <div style="flex:1">
+          <b style="font-size:15px">Aggiungi l’app alla schermata Home</b>
+          <p class="meta" id="installText" style="margin-top:2px">La apri con un tocco, come le altre app.</p>
+        </div>
+        <button type="button" class="btn ghost sm" id="installClose" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="btnrow" id="installBtnRow" hidden><button type="button" class="btn full" id="installBtn">Installa l’app</button></div>
+    </section>
+
+    <section>
+      <div class="row" style="margin-bottom:8px"><h3>Aperto adesso</h3><a href="#sedi" style="font-size:13px;font-weight:700;text-decoration:none">Tutte le sedi</a></div>
+      <div class="card" id="home-sedi" style="padding:4px 16px"></div>
+    </section>
+
+    <section>
+      <div class="urgent">
+        <p><b>Hai un’urgenza?</b>Dolore acuto, gonfiore, trauma o dente fratturato: ti valutiamo in tempi rapidi.</p>
+        <a class="btn wa" href="https://wa.me/393513858998?text=Buongiorno%2C%20ho%20un%27urgenza%20dentale." target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow">Dicono di noi · oltre 200 recensioni su Google</p>
+      <div class="quotes">
+        <div class="quote"><p>“Ho trovato tanta professionalità e anche un grande lato umano.”</p><small>Claudia · video-testimonianza</small></div>
+        <div class="quote"><p>“Ti fa sentire a tuo agio e non senti assolutamente niente.”</p><small>Fabio G. · video-testimonianza</small></div>
+        <div class="quote"><p>“Sono paziente del Dott. Nicastro da vent’anni e ho grande fiducia in lui.”</p><small>Annalisa V. · video-testimonianza</small></div>
+        <div class="quote"><p>“Frequento la clinica Nicastro da 14 anni e la consiglio a tutti.”</p><small>Lucio · video-testimonianza</small></div>
+      </div>
+    </section>
+
+    <section>
+      <button class="tile" style="width:100%;min-height:0;flex-direction:row;align-items:center;gap:12px" onclick="go('team')">
+        <img src="assets/team.jpg" alt="" style="width:86px;height:58px;object-fit:cover;border-radius:10px">
+        <div><b>Il dottore e l’équipe</b><br><span>Medici, specialisti e igienisti, un unico standard in ogni sede</span></div>
+      </button>
+    </section>
+  </div>
+
+  <!-- CURE -->
+  <div class="view" id="v-cure">
+    <p class="eyebrow">Trattamenti</p>
+    <h2>Le nostre punte di diamante</h2>
+    <p class="lede">Ogni sorriso si costruisce dal basso: alla base c’è la prevenzione. Tocca un livello per i dettagli.</p>
+    <div class="pyr" role="group" aria-label="Livelli di cura">
+      <button class="l4" data-t="t-estetica" aria-pressed="false">Estetica<small>Faccette · Sbiancamento · Radiofrequenza</small></button>
+      <button class="l3" data-t="t-impianti" aria-pressed="false">Implantologia e ortodonzia<small>Impianti senza bisturi · Protesi · Apparecchi invisibili</small></button>
+      <button class="l2" data-t="t-cura" aria-pressed="false">Cura e chirurgia orale<small>Conservativa · Endodonzia · Pediatrica · Rigenerativa</small></button>
+      <button class="l1" data-t="t-prev" aria-pressed="true">Prevenzione<small>Igiene GBT · Check-up digitale · Richiami · Postura</small></button>
+    </div>
+    <p class="pyr-note">La base di tutto</p>
+
+    <section class="stack" id="tdetail"></section>
+
+    <section>
+      <p class="eyebrow">Oltre il sorriso</p>
+      <details>
+        <summary><span class="num">i</span><div><b>ATM e postura</b><small>Mandibola, collo e postura valutati insieme</small></div></summary>
+        <div class="dbody">
+          <p>L’articolazione temporo-mandibolare è collegata a muscoli, collo e postura. La valutiamo con un approccio conservativo e non chirurgico, che cerca la causa.</p>
+          <ul class="steps">
+            <li>Valutazione integrata già dalla prima visita: simmetrie del volto, ATM, muscoli, lingua e postura</li>
+            <li>Osteopatia Massage4S per rilasciare la tensione</li>
+            <li>Bite su misura e botox per il bruxismo, quando servono</li>
+            <li>Dentista e osteopata insieme, con controlli nel tempo</li>
+          </ul>
+          <div class="btnrow"><a class="btn ghost" href="#perte">Fai il test “Ti riconosci?”</a></div>
+        </div>
+      </details>
+      <details>
+        <summary><span class="num">ii</span><div><b>Poliambulatorio</b><small>Discipline che lavorano con il tuo trattamento</small></div></summary>
+        <div class="dbody">
+          <ul class="steps">
+            <li><span><b>Radiofrequenza viso e collo</b> · stimola il collagene, non invasiva</span></li>
+            <li><span><b>Osteopatia per l’ATM</b> · mandibola, cervicale e postura</span></li>
+            <li><span><b>Medicina estetica</b> · armonizza i volumi del viso</span></li>
+            <li><span><b>Nutrizione</b> · piani alimentari con la biologa nutrizionista</span></li>
+            <li><span><b>Naturopatia</b> · approccio complementare, anche con iridologia</span></li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary><span class="num">iii</span><div><b>Tecnologia</b><small>Diagnostica 3D, impronta digitale, sedazione</small></div></summary>
+        <div class="dbody">
+          <ul class="steps">
+            <li><span><b>Diagnostica 3D e RX digitale</b> · OPT e CBCT ad alta definizione con minima esposizione</span></li>
+            <li><span><b>Impronta digitale</b> · scansione 3D al posto delle paste tradizionali</span></li>
+            <li><span><b>Sedazione cosciente</b> · per chi soffre di odontofobia o affronta interventi lunghi</span></li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- PRENOTA -->
+  <div class="view" id="v-prenota">
+    <p class="eyebrow">La prima visita</p>
+    <h2>Un percorso, non un controllo veloce</h2>
+    <p class="lede">Scegli giorno e ora tra i posti liberi in agenda, oppure scrivici su WhatsApp.</p>
+
+    <div class="seg two" role="tablist" style="margin-top:16px">
+      <input type="radio" name="bookMode" id="bmOnline" value="online" checked><label for="bmOnline">Posti liberi online</label>
+      <input type="radio" name="bookMode" id="bmWa" value="wa"><label for="bmWa">Scrivici su WhatsApp</label>
+    </div>
+
+    <section class="card" id="onlinePanel">
+      <p class="eyebrow">Disponibilità in tempo reale</p>
+      <h3>Prenota dall’agenda della clinica</h3>
+      <p class="meta">Vedi gli orari davvero liberi e la prenotazione entra subito nella nostra agenda. Ti arriva la conferma via email.</p>
+      <div class="seg" id="obSede" style="margin-top:12px">
+        <input type="radio" name="obs" id="obs0" value="0" checked><label for="obs0">Firenze<br>Tanucci</label>
+        <input type="radio" name="obs" id="obs1" value="1"><label for="obs1">Firenze<br>Cento Stelle</label>
+        <input type="radio" name="obs" id="obs2" value="2"><label for="obs2">Spezzano A.<br>(CS)</label>
+      </div>
+      <div class="booking-frame" id="obFrameWrap"></div>
+      <div class="btnrow"><a class="btn full" id="obOpen" href="#" target="_blank" rel="noopener">Apri la prenotazione a schermo intero</a></div>
+      <p class="hint">Dopo aver prenotato, la segreteria ti manda su WhatsApp il link per aggiungere l’appuntamento al calendario del telefono.</p>
+    </section>
+
+    <section class="card" id="waPanel" hidden>
+      <form id="bookForm" class="stack" novalidate>
+        <div id="bWhoWrap">
+          <label class="f" for="bWho">Per chi è la visita</label>
+          <select class="inp" id="bWho"></select>
+        </div>
+        <div>
+          <label class="f" for="bName">Nome e cognome</label>
+          <input class="inp" id="bName" autocomplete="name" placeholder="Es. Maria Rossi" required>
+          <div class="err" id="bNameErr">Scrivi il tuo nome per inviare la richiesta.</div>
+        </div>
+        <div>
+          <span class="f" style="display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:6px">Sede</span>
+          <div class="seg">
+            <input type="radio" name="sede" id="s1" value="Firenze · Tanucci" checked><label for="s1">Firenze<br>Tanucci</label>
+            <input type="radio" name="sede" id="s2" value="Firenze · Cento Stelle"><label for="s2">Firenze<br>Cento Stelle</label>
+            <input type="radio" name="sede" id="s3" value="Spezzano A. (CS)"><label for="s3">Spezzano A.<br>(CS)</label>
+          </div>
+        </div>
+        <div>
+          <span style="display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:6px">Per cosa vuoi venire?</span>
+          <div class="choice" id="motivi">
+            <input type="checkbox" id="m1" value="Prima visita completa" checked><label for="m1">Prima visita completa</label>
+            <input type="checkbox" id="m2" value="Igiene GBT"><label for="m2">Igiene GBT</label>
+            <input type="checkbox" id="m3" value="Valutazione ATM"><label for="m3">Valutazione ATM</label>
+            <input type="checkbox" id="m4" value="Faccette senza limatura"><label for="m4">Faccette</label>
+            <input type="checkbox" id="m5" value="Impianti"><label for="m5">Impianti</label>
+            <input type="checkbox" id="m6" value="Apparecchio invisibile"><label for="m6">Apparecchio invisibile</label>
+            <input type="checkbox" id="m7" value="Visita per bambini"><label for="m7">Bambini</label>
+            <input type="checkbox" id="m8" value="Soggiorno dentale"><label for="m8">Vengo da fuori</label>
+          </div>
+        </div>
+        <div>
+          <span style="display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:6px">Fascia preferita</span>
+          <div class="seg">
+            <input type="radio" name="fascia" id="f1" value="mattina" checked><label for="f1">Mattina</label>
+            <input type="radio" name="fascia" id="f2" value="pomeriggio"><label for="f2">Pomeriggio</label>
+            <input type="radio" name="fascia" id="f3" value="indifferente"><label for="f3">Indifferente</label>
+          </div>
+        </div>
+        <div>
+          <label class="f" for="bNote">Note (facoltative)</label>
+          <textarea class="inp" id="bNote" placeholder="Es. sento dolore quando mastico a destra"></textarea>
+        </div>
+        <div>
+          <span style="display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:6px">Anteprima del messaggio</span>
+          <div class="preview" id="bPreview"></div>
+        </div>
+        <a class="btn wa full" id="bSend" href="#" target="_blank" rel="noopener">Invia su WhatsApp</a>
+        <button type="button" class="btn ghost full" id="bCopy">Copia il messaggio</button>
+        <p class="hint">WhatsApp 351 385 8998 · oppure online su <a href="https://clinichedentalinicastro.it/prima-visita" target="_blank" rel="noopener">clinichedentalinicastro.it/prima-visita</a></p>
+      </form>
+    </section>
+
+    <section>
+      <p class="eyebrow">Cosa succede in visita</p>
+      <details open>
+        <summary><span class="num">i</span><div><b>Ascolto</b><small>«Come posso aiutarla?»</small></div></summary>
+        <div class="dbody"><p>Il dottore si presenta, rivede con te l’anamnesi e ti spiega quali controlli farete e quali saranno i passi successivi.</p></div>
+      </details>
+      <details>
+        <summary><span class="num">ii</span><div><b>Visita completa</b><small>Non solo dei denti</small></div></summary>
+        <div class="dbody"><p>Simmetrie del volto, check osteopatico, ATM, lingua e muscoli masticatori. Poi panoramica (OPT), odontogramma, esame gengivale (PSR) e 5 fotografie cliniche.</p></div>
+      </details>
+      <details>
+        <summary><span class="num">iii</span><div><b>Approfondimenti, se servono</b><small>Parodontale e parere dello specialista</small></div></summary>
+        <div class="dbody"><p>Se le gengive lo richiedono, una valutazione parodontale con cartella completa e status radiografico. Nei casi complessi, il parere dello specialista.</p></div>
+      </details>
+      <details>
+        <summary><span class="num">iv</span><div><b>Spiegazione e proposta</b><small>Spesso il preventivo è pronto subito</small></div></summary>
+        <div class="dbody"><p>Ti spieghiamo la tua situazione e le soluzioni possibili. Quando possibile, il preventivo ti viene consegnato a fine visita.</p></div>
+      </details>
+    </section>
+  </div>
+
+  <!-- SEDI -->
+  <div class="view" id="v-sedi">
+    <p class="eyebrow">Tre sedi, uno standard</p>
+    <h2>Sedi e orari</h2>
+    <p class="lede" id="nowline">Lo stato si aggiorna con l’ora italiana.</p>
+    <section class="stack" id="sediList"></section>
+    <section class="card">
+      <h3>Contatti</h3>
+      <p class="meta">WhatsApp <b>351 385 8998</b><br>info@clinichedentalinicastro.it<br>direzione@clinichedentalinicastro.it<br>Instagram, Facebook, TikTok, YouTube: @clinichedentalinicastro</p>
+      <div class="btnrow"><a class="btn wa" href="https://wa.me/393513858998" target="_blank" rel="noopener">Scrivici su WhatsApp</a><a class="btn ghost" href="https://clinichedentalinicastro.it" target="_blank" rel="noopener">Sito web</a></div>
+    </section>
+  </div>
+
+  <!-- PER TE -->
+  <div class="view" id="v-perte">
+    <p class="eyebrow">Il tuo sorriso</p>
+    <h2>Prevenzione su misura</h2>
+    <p class="lede">Il profilo della tua famiglia, i richiami di igiene e i codici ricevuti dalla clinica. Tutto resta salvato solo su questo telefono.</p>
+
+    <section>
+      <div class="row"><h3>I miei appuntamenti</h3></div>
+      <div id="apptList" class="stack" style="margin-top:10px"></div>
+    </section>
+
+    <section>
+      <div class="row"><h3>La mia famiglia</h3><button type="button" class="btn ghost sm" id="famAdd">+ Aggiungi familiare</button></div>
+      <div id="famList" class="stack" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card" id="wallet">
+      <p class="eyebrow">I miei codici</p>
+      <h3>Vantaggi ricevuti dalla clinica</h3>
+      <p class="meta">Hai ricevuto un codice su WhatsApp, per esempio per il compleanno? Salvalo qui e mostralo in segreteria: la validità la controlla la clinica.</p>
+      <form id="wForm" class="stack" style="margin-top:12px" novalidate>
+        <div>
+          <label class="f" for="wCode">Codice</label>
+          <input class="inp code-in" id="wCode" placeholder="Es. AUGURI-ROSSI-K7QF" autocomplete="off" autocapitalize="characters">
+          <div class="err" id="wErr">Il codice ha questa forma: PAROLA-COGNOME-4 caratteri. Copialo dal messaggio WhatsApp.</div>
+        </div>
+        <div>
+          <label class="f" for="wWho">Per chi</label>
+          <select class="inp" id="wWho"></select>
+        </div>
+        <button class="btn" type="submit">Salva il codice</button>
+      </form>
+      <div id="wList" class="stack" style="margin-top:14px"></div>
+    </section>
+
+    <section>
+      <details>
+        <summary><span class="num">i</span><div><b>Il percorso di prevenzione</b><small>Perché la longevità inizia dalla bocca</small></div></summary>
+        <div class="dbody">
+          <p>L’infiammazione delle gengive è associata a un maggior rischio cardiovascolare; diabete e salute parodontale si influenzano a vicenda; masticare bene è alla base di un’alimentazione completa.</p>
+          <ul class="steps">
+            <li>Check-up e diagnosi digitale</li>
+            <li>Igiene GBT su misura</li>
+            <li>Nutrizione, postura e ATM</li>
+            <li>Richiami personalizzati nel tempo</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">Ti riconosci?</p>
+      <h3>Test rapido per l’ATM</h3>
+      <p class="meta">Spunta ciò che ti capita. Non è una diagnosi: serve a capire se una valutazione può esserti utile.</p>
+      <div id="atm" style="margin-top:6px">
+        <label class="check"><input type="checkbox">Serri o digrigni i denti, soprattutto di notte</label>
+        <label class="check"><input type="checkbox">Senti dolore a mandibola, collo o viso</label>
+        <label class="check"><input type="checkbox">Senti un click quando apri la bocca</label>
+        <label class="check"><input type="checkbox">Hai spesso mal di testa che parte dalle tempie</label>
+        <label class="check"><input type="checkbox">Hai denti consumati o otturazioni che si rompono</label>
+      </div>
+      <div class="result" id="atmRes"></div>
+    </section>
+
+    <section>
+      <p class="eyebrow">La nostra promessa</p>
+      <details>
+        <summary><span class="num">i</span><div><b>Pagamenti flessibili</b><small>Rate, finanziamenti e carte</small></div></summary>
+        <div class="dbody"><p>Bancomat, carte di credito, sistema Pagodil, finanziamenti a tasso zero o agevolato e rateizzazioni in struttura. Materiali di alta qualità e garanzia completa sui lavori.</p></div>
+      </details>
+      <details>
+        <summary><span class="num">ii</span><div><b>Assicurazioni e fondi sanitari</b><small>13 convenzioni attive</small></div></summary>
+        <div class="dbody">
+          <ul class="list2"><li>Generali</li><li>Blue Assistance</li><li>InSalute Servizi</li><li>Argos Assistance</li><li>Assirete</li><li>MyAssistance</li><li>FASDAC</li><li>OneNet</li><li>Cooperazione Salute</li><li>AIDental</li><li>CASPIE</li><li>Mutua Cesare Pozzo</li><li>Nobis Assicurazioni</li></ul>
+        </div>
+      </details>
+      <details>
+        <summary><span class="num">iii</span><div><b>Enti e istituzioni convenzionati</b><small>Consolati, Difesa, Vigili del Fuoco e altri</small></div></summary>
+        <div class="dbody">
+          <ul class="list2"><li>Consolato Francese</li><li>Consolato Sud Coreano</li><li>Ministero della Difesa</li><li>Stato Maggiore della Difesa</li><li>Corpo Naz. Vigili del Fuoco</li><li>Fondazione ANT</li><li>Consorzio Florentia</li><li>Fiorentina</li><li>CRAL Firenze</li></ul>
+        </div>
+      </details>
+      <details>
+        <summary><span class="num">iv</span><div><b>Parcheggio convenzionato</b><small>Firenze · Tanucci</small></div></summary>
+        <div class="dbody"><p>Parcheggio coperto a 20 metri dalla clinica: 2 € l’ora mostrando il ticket in clinica.</p></div>
+      </details>
+    </section>
+  </div>
+
+  <!-- SOGGIORNO -->
+  <div class="view" id="v-soggiorno">
+    <button class="back" onclick="history.length>1?history.back():go('home')">← Indietro</button>
+    <p class="eyebrow">Soggiorno dentale</p>
+    <h2>Vieni da lontano? Al resto pensiamo noi</h2>
+    <p class="lede">Per chi arriva da fuori città o dall’estero organizziamo l’intero soggiorno. Tra una seduta e l’altra, Firenze.</p>
+    <section class="photo"><img src="assets/clinica.jpg" alt="Accoglienza della clinica"></section>
+    <section class="quick">
+      <div class="tile"><b>Un unico referente</b><span>Dal primo contatto al controllo finale</span></div>
+      <div class="tile"><b>Hotel convenzionato</b><span>Prenotiamo noi, vicino alla clinica</span></div>
+      <div class="tile"><b>Transfer</b><span>Da stazione o aeroporto alla clinica, e ritorno</span></div>
+      <div class="tile"><b>Sedute concentrate</b><span>Cure programmate in pochi giorni</span></div>
+    </section>
+    <section class="card">
+      <h3>Come funziona</h3>
+      <ul class="steps">
+        <li>Valutazione a distanza: ci invii foto e radiografie su WhatsApp</li>
+        <li>Programma su misura: date, preventivo, hotel e transfer</li>
+        <li>Le cure a Firenze, anche con sedazione cosciente</li>
+        <li>Rientro sereno, con controlli e assistenza a distanza</li>
+      </ul>
+      <div class="btnrow"><a class="btn wa full" href="https://wa.me/393513858998?text=Buongiorno%2C%20vorrei%20organizzare%20un%20soggiorno%20dentale%20a%20Firenze.%20Vi%20invio%20foto%20e%20radiografie." target="_blank" rel="noopener">Organizza il soggiorno su WhatsApp</a></div>
+    </section>
+  </div>
+
+  <!-- URGENZA -->
+  <div class="view" id="v-urgenza">
+    <button class="back" onclick="history.length>1?history.back():go('home')">← Indietro</button>
+    <p class="eyebrow">Urgenze</p>
+    <h2>Ti valutiamo in tempi rapidi</h2>
+    <p class="lede">Dolore acuto, gonfiore, un trauma o un dente fratturato: scrivici subito o chiama la sede più vicina.</p>
+    <section class="stack">
+      <a class="btn wa full" href="https://wa.me/393513858998?text=Buongiorno%2C%20ho%20un%27urgenza%20dentale." target="_blank" rel="noopener">WhatsApp 351 385 8998</a>
+      <div class="card" id="urgSedi" style="padding:4px 16px"></div>
+      <p class="hint">Se il numero non si apre dal tuo dispositivo, componilo a mano: è scritto accanto a ogni sede.</p>
+    </section>
+  </div>
+
+  <!-- TEAM -->
+  <div class="view" id="v-team">
+    <button class="back" onclick="history.length>1?history.back():go('home')">← Indietro</button>
+    <p class="eyebrow">Il dottore e l’équipe</p>
+    <h2>Una famiglia, una visione</h2>
+    <p class="lede">Dal 1990 il Dott. Massimiliano Nicastro e la Dott.ssa Lucrezia Calderaro curano la persona, non solo il dente.</p>
+    <section class="doc">
+      <div class="arch"><img src="assets/dottore.webp" alt="Dott. Massimiliano Nicastro"></div>
+      <div>
+        <h3>Dott. Massimiliano Nicastro</h3>
+        <p class="meta">Direttore sanitario · chirurgo implantologo, protesista, endodontista. Laureato in Odontoiatria a Firenze nel 1989, formato alla New York University.</p>
+        <div class="chips"><span>Tutor NYU College of Dentistry</span><span>Tutor impianti TIRADIX</span><span>Master II liv. implantologia zigomatica</span></div>
+      </div>
+    </section>
+    <section class="photo"><img src="assets/team.jpg" alt="L’équipe delle Cliniche Dentali Nicastro"></section>
+    <section class="card">
+      <h3>Équipe multidisciplinare</h3>
+      <div class="people" id="docs" style="margin-top:6px"></div>
+      <p class="meta">A Spezzano A.: Dott. Fabio Grande, Dott. Davide Apicella, Dott.ssa Sofia Caterina Castellano, Dott.ssa Chiara Gabriele.</p>
+    </section>
+    <section class="card">
+      <h3>Accoglienza e management</h3>
+      <div class="people" id="staff" style="margin-top:6px"></div>
+    </section>
+  </div>
+  </main>
+
+  <p class="foot">Direttore Sanitario Dott. Massimiliano Nicastro · Iscr. Albo OMCeO Firenze n. 1064 · Aut. San. del 13/04/2022 · clinichedentalinicastro.it</p>
+
+  <nav class="tabs" aria-label="Sezioni">
+    <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a href="#cure" data-v="cure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 5 2 8s1 5.5 2.5 5.5S9 18 10 16s1.5-2 2-2 1 0 2 2 1 5 2.5 5S18.5 18.5 19 15.5s2-5 2-8C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3z"/></svg>Cure</a>
+    <a href="#prenota" data-v="prenota" class="cta"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Prenota</a>
+    <a href="#sedi" data-v="sedi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Sedi</a>
+    <a href="#perte" data-v="perte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/></svg>Per te</a>
+  </nav>
+</div>
+<dialog id="apptDlg">
+  <div class="dlg">
+    <p class="eyebrow">Appuntamento salvato nell’app</p>
+    <h2 id="adTitle" style="font-size:28px"></h2>
+    <div class="appt-when" id="adWhen"></div>
+    <p class="meta" id="adWhere"></p>
+    <p class="meta" style="margin-top:0">Aggiungilo al tuo calendario: riceverai un promemoria il giorno prima e due ore prima.</p>
+    <div class="stack">
+      <button type="button" class="btn full" id="adIcs">Calendario iPhone, Android o Outlook</button>
+      <a class="btn ghost full" id="adGoogle" href="#" target="_blank" rel="noopener">Google Calendar</a>
+      <button type="button" class="btn ghost full" id="adClose">Fatto</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="famDlg">
+  <form class="dlg" id="famForm" method="dialog" novalidate>
+    <h2 id="famTitle" style="font-size:26px">Aggiungi familiare</h2>
+    <input type="hidden" id="fId">
+    <div><label class="f" for="fNome">Nome</label><input class="inp" id="fNome" autocomplete="off" placeholder="Es. Luca"><div class="err" id="fErr">Scrivi almeno il nome.</div></div>
+    <div><label class="f" for="fRel">Chi è</label>
+      <select class="inp" id="fRel"><option>Io</option><option>Partner</option><option>Figlio/a</option><option>Genitore</option><option>Nonno/a</option><option>Altro</option></select></div>
+    <div><label class="f" for="fNascita">Data di nascita</label><input class="inp" type="date" id="fNascita"></div>
+    <div><label class="f" for="fLast">Ultima seduta di igiene</label><input class="inp" type="date" id="fLast"></div>
+    <div>
+      <span style="display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:6px">Richiamo consigliato dall’igienista</span>
+      <div class="seg">
+        <input type="radio" name="fInt" id="fi3" value="3"><label for="fi3">Ogni 3 mesi</label>
+        <input type="radio" name="fInt" id="fi4" value="4"><label for="fi4">Ogni 4 mesi</label>
+        <input type="radio" name="fInt" id="fi6" value="6" checked><label for="fi6">Ogni 6 mesi</label>
+      </div>
+    </div>
+    <div class="row" style="margin-top:4px"><button type="button" class="btn" id="fSave">Salva</button><button type="button" class="btn ghost" id="fCancel">Annulla</button><span style="flex:1"></span><button type="button" class="btn ghost" id="fDel" style="color:var(--closed)" hidden>Elimina</button></div>
+  </form>
+</dialog>
+<dialog id="showDlg">
+  <div class="dlg" style="text-align:center">
+    <p class="eyebrow" id="sWho"></p>
+    <div class="bigcode" id="sCode"></div>
+    <p class="meta" id="sNote">Mostra questa schermata in segreteria.</p>
+    <button type="button" class="btn full" id="sClose">Chiudi</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const WA = "393513858998";
+const DAYS = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
+// orari: indice 0 = domenica; ogni fascia [inizio, fine] in minuti
+const h = (a,b)=>[a*60, b*60];
+const SEDI = [
+  { id:"tanucci", name:"Firenze · Tanucci", addr:"Piazza Bernardo Tanucci 8/9 r, 50134 Firenze",
+    phones:[["055 709 1615","+390557091615"]],
+    extra:"Parcheggio coperto convenzionato a 20 m: 2 € l’ora mostrando il ticket in clinica.",
+    maps:"Piazza Bernardo Tanucci 8 Firenze",
+    hours:[[], [h(10,13),h(14,19)], [h(9,13),h(14,18)], [h(9,13),h(14,18)], [h(10,13),h(14,19)], [h(9,13),h(14,18)], [h(9,13)]] },
+  { id:"centostelle", name:"Firenze · Cento Stelle", addr:"Via delle Cento Stelle 24, 50137 Firenze",
+    phones:[["055 604 242","+39055604242"]], extra:"",
+    maps:"Via delle Cento Stelle 24 Firenze",
+    hours:[[], [h(9,13),h(14,18)], [h(9,13),h(14,18)], [h(9,13),h(15,19)], [h(9,13),h(14,18)], [h(9,13),h(14,18)], []] },
+  { id:"spezzano", name:"Spezzano A. (CS)", addr:"Via Nazionale 146, 87019 Spezzano Albanese",
+    phones:[["0981 953 080","+390981953080"],["329 854 3104","+393298543104"]], extra:"",
+    maps:"Via Nazionale 146 Spezzano Albanese",
+    hours:[[], [h(9,13),h(15,19)], [h(9,13),h(15,19)], [h(9,13),h(15,19)], [h(9,13),h(15,19)], [h(9,13),h(15,19)], []] }
+];
+const fmt = m => String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const slots = d => d.length ? d.map(s=>fmt(s[0])+"–"+fmt(s[1])).join(", ") : "Chiuso";
+
+function romeNow(){
+  try{
+    const p = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+    const g = t => p.find(x=>x.type===t).value;
+    const wd = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday"));
+    return {day:wd, min:parseInt(g("hour"))*60+parseInt(g("minute"))};
+  }catch(e){ const d=new Date(); return {day:d.getDay(), min:d.getHours()*60+d.getMinutes()}; }
+}
+// stato: aperto / apre a breve / chiuso con prossima apertura
+function status(sede, now){
+  const today = sede.hours[now.day];
+  for(const [a,b] of today){
+    if(now.min>=a && now.min<b) return {cls: (b-now.min<=30?"soon":"open"), label: (b-now.min<=30?"Chiude alle ":"Aperto fino alle ")+fmt(b)};
+  }
+  for(const [a] of today){ if(now.min<a) return {cls:"closed", label:"Apre alle "+fmt(a)}; }
+  for(let i=1;i<=7;i++){
+    const d=(now.day+i)%7, s=sede.hours[d];
+    if(s.length) return {cls:"closed", label:"Chiuso · apre "+(i===1?"domani":DAYS[d].toLowerCase())+" "+fmt(s[0][0])};
+  }
+  return {cls:"closed",label:"Chiuso"};
+}
+const mapsUrl = q => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+
+function renderSedi(){
+  const now = romeNow();
+  let openCount = 0;
+  const mini = SEDI.map(s=>{ const st=status(s,now); if(st.cls!=="closed") openCount++;
+    return `<div class="mini-sede"><div><b>${s.name}</b><small>${s.phones[0][0]}</small></div><span class="pill ${st.cls}">${st.label}</span></div>`;}).join("");
+  document.getElementById("home-sedi").innerHTML = mini;
+  document.getElementById("home-open").textContent = openCount ? (openCount===1?"1 sede aperta adesso":openCount+" sedi aperte adesso") : "Tutte chiuse ora · vedi orari";
+  document.getElementById("urgSedi").innerHTML = SEDI.map(s=>{const st=status(s,now);
+    return `<div class="mini-sede"><div><b>${s.name}</b><small>${s.phones.map(p=>`<a href="tel:${p[1]}">${p[0]}</a>`).join(" · ")}</small></div><span class="pill ${st.cls}">${st.label}</span></div>`;}).join("");
+  document.getElementById("nowline").textContent = "Ora in Italia: "+DAYS[now.day]+" "+fmt(now.min)+". Lo stato si aggiorna da solo.";
+  document.getElementById("sediList").innerHTML = SEDI.map(s=>{
+    const st=status(s,now);
+    const order=[1,2,3,4,5,6,0];
+    const rows = order.map(d=>`<tr class="${d===now.day?"today":""}"><td>${DAYS[d]}</td><td>${slots(s.hours[d])}</td></tr>`).join("");
+    return `<article class="card">
+      <div class="sede-h"><div><h3>${s.name}</h3><p class="meta" style="margin-top:4px">${s.addr}</p></div><span class="pill ${st.cls}">${st.label}</span></div>
+      <table class="hours"><tbody>${rows}</tbody></table>
+      ${s.extra?`<p class="meta">${s.extra}</p>`:""}
+      <p class="meta">Tel. ${s.phones.map(p=>p[0]).join(" · ")}</p>
+      <div class="btnrow">
+        ${s.phones.slice(0,1).map(p=>`<a class="btn" href="tel:${p[1]}">Chiama</a>`).join("")}
+        <a class="btn ghost" href="${mapsUrl(s.maps)}" target="_blank" rel="noopener">Indicazioni</a>
+        <a class="btn ghost" href="#prenota" onclick="pickSede('${s.name}')">Prenota qui</a>
+      </div></article>`;}).join("");
+}
+function pickSede(name){ const r=[...document.querySelectorAll('input[name=sede]')].find(x=>x.value===name); if(r){r.checked=true; updateBooking();} const k=SEDI.findIndex(x=>x.name===name); const o=document.getElementById('obs'+k); if(o){o.checked=true; try{renderBooking();}catch(e){}} }
+
+/* trattamenti */
+const T = {
+  "t-prev": `<article class="card"><p class="eyebrow">La base di tutto</p><h3>Prevenzione</h3>
+    <p class="meta">La seduta di igiene non è solo una pulizia: è il momento in cui impari a conoscere la tua bocca. Usiamo come standard la <b>Guided Biofilm Therapy (GBT)</b>, il protocollo sviluppato da EMS.</p>
+    <div class="tellshow"><div><b>Tell</b>Ti spieghiamo cosa faremo</div><div><b>Show</b>Ti mostriamo la tua bocca</div><div><b>Do</b>Procediamo con il trattamento</div></div>
+    <ul class="steps"><li>Foto e rivelatore di placca: vediamo dove si nasconde il biofilm</li><li>GBT con AIRFLOW e polveri delicate; ultrasuoni solo dove servono</li><li>Salute delle gengive: esame PSR, indice di sanguinamento e tasche</li><li>Controllo di denti e articolazione mandibolare</li><li>Al lavandino con te: tecnica di spazzolamento e strumenti per casa</li><li>Richiamo programmato su misura per te</li></ul>
+    <div class="chips"><span>Delicata e confortevole</span><span>Sicura su impianti e faccette</span><span>Risultati che vedi in foto</span></div>
+    <div class="btnrow"><a class="btn" href="#prenota" onclick="pickMotivo('m2')">Prenota un’igiene GBT</a></div></article>`,
+  "t-cura": `<article class="card"><p class="eyebrow">Secondo livello</p><h3>Cura e chirurgia orale</h3>
+    <p class="meta">Con la tecnica meno invasiva possibile, e diagnostica 3D per pianificare ogni intervento.</p>
+    <div class="chips"><span>Conservativa</span><span>Endodonzia</span><span>Odontoiatria pediatrica</span><span>Chirurgia rigenerativa</span><span>Denti del giudizio</span><span>Sedazione cosciente</span></div>
+    <div class="btnrow"><a class="btn" href="#prenota">Prenota una visita</a></div></article>`,
+  "t-impianti": `<article class="card"><p class="eyebrow">Terzo livello</p><h3>Implantologia e ortodonzia</h3>
+    <p class="meta">Il Dott. Nicastro è tutor in Italia per il sistema implantare TIRADIX e ha un Master di II livello in implantologia zigomatica. Ortodonzia per bambini e adulti con il Dott. De Meo e la Dott.ssa Alekseenko.</p>
+    <div class="chips"><span>Impianti senza bisturi</span><span>Protesi</span><span>Apparecchi invisibili</span><span>Pianificazione 3D</span></div>
+    <div class="btnrow"><a class="btn" href="#prenota" onclick="pickMotivo('m5')">Prenota una valutazione</a></div></article>`,
+  "t-estetica": `<article class="card"><p class="eyebrow">In cima</p><h3>Faccette senza limatura</h3>
+    <p class="meta">Le faccette Elitesmile® sono progettate con lo scanner digitale, in ceramica ultrasottile e ultraresistente, rifinite a mano e applicate senza limare i denti naturali.</p>
+    <div class="facts"><div><b>0,2 mm</b><span>Spessore</span></div><div><b>3</b><span>Sedute</span></div><div><b>0</b><span>Limatura</span></div></div>
+    <ul class="steps"><li>Scansione 3D e progetto digitale del sorriso</li><li>Prova del nuovo sorriso</li><li>Applicazione delle faccette rifinite a mano</li></ul>
+    <div class="chips"><span>Sbiancamento</span><span>Radiofrequenza viso e collo</span><span>Medicina estetica</span></div>
+    <div class="btnrow"><a class="btn" href="#prenota" onclick="pickMotivo('m4')">Prenota una consulenza estetica</a></div></article>`
+};
+function showT(id){
+  document.querySelectorAll(".pyr button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.t===id));
+  document.getElementById("tdetail").innerHTML = T[id];
+}
+document.querySelectorAll(".pyr button").forEach(b=>b.addEventListener("click",()=>{showT(b.dataset.t); document.getElementById("tdetail").scrollIntoView({behavior:"smooth",block:"start"});}));
+function pickMotivo(id){ const el=document.getElementById(id); if(el){ el.checked=true; updateBooking(); } }
+
+/* prenotazione */
+function bookingText(){
+  const name = document.getElementById("bName").value.trim();
+  const sede = document.querySelector('input[name=sede]:checked').value;
+  const mot = [...document.querySelectorAll("#motivi input:checked")].map(x=>x.value);
+  const fascia = document.querySelector('input[name=fascia]:checked').value;
+  const note = document.getElementById("bNote").value.trim();
+  const who = FAM.find(x=>x.id===document.getElementById("bWho").value);
+  let t = (who && who.rel!=="Io")
+    ? `Buongiorno, vorrei prenotare per ${name||"[nome e cognome]"} (${who.rel.toLowerCase()}) presso la sede ${sede}`
+    : `Buongiorno, sono ${name||"[nome e cognome]"}.\nVorrei prenotare presso la sede ${sede}`;
+  t += mot.length ? ` per: ${mot.join(", ")}.` : ".";
+  t += `\nPreferisco ${fascia==="indifferente"?"qualsiasi fascia oraria":"la "+fascia}.`;
+  if(note) t += `\nNote: ${note}`;
+  t += `\nGrazie!`;
+  return t;
+}
+function updateBooking(){
+  const t = bookingText();
+  document.getElementById("bPreview").textContent = t;
+  document.getElementById("bSend").href = "https://wa.me/"+WA+"?text="+encodeURIComponent(t);
+  try{ localStorage.setItem("cdn_name", document.getElementById("bName").value); }catch(e){}
+}
+document.getElementById("bookForm").addEventListener("input", ()=>{ updateBooking(); document.getElementById("bNameErr").style.display="none"; });
+document.getElementById("bookForm").addEventListener("submit", e=>e.preventDefault());
+document.getElementById("bSend").addEventListener("click", e=>{
+  if(!document.getElementById("bName").value.trim()){ e.preventDefault(); document.getElementById("bNameErr").style.display="block"; document.getElementById("bName").focus(); }
+});
+document.getElementById("bCopy").addEventListener("click", async ()=>{
+  try{ await navigator.clipboard.writeText(bookingText()); toast("Messaggio copiato"); }
+  catch(e){ toast("Copia non disponibile: seleziona il testo dell’anteprima"); }
+});
+
+/* famiglia (solo su questo dispositivo) */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let FAM = store.get("cdn_family", null);
+if(!FAM){
+  // primo avvio: un profilo di esempio, con l'ultima igiene 5 mesi fa
+  const d=new Date(); d.setMonth(d.getMonth()-5);
+  FAM=[{id:"io",nome:"",rel:"Io",nascita:"",last:d.toISOString().slice(0,10),int:6}];
+}
+let WALLET = store.get("cdn_codes", []);
+const saveFam=()=>store.set("cdn_family",FAM), saveWallet=()=>store.set("cdn_codes",WALLET);
+function addMonths(d,n){ const x=new Date(d); const day=x.getDate(); x.setMonth(x.getMonth()+n); if(x.getDate()<day) x.setDate(0); return x; }
+const memberName=m=>m.nome||(m.rel==="Io"?"Io":m.rel);
+const escH=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dueInfo(m){
+  if(!m.last) return null;
+  const last=new Date(m.last+"T12:00:00"), next=addMonths(last,m.int||6), today=new Date(); today.setHours(12,0,0,0);
+  const total=(next-last)/864e5, left=Math.round((next-today)/864e5);
+  return {next,left,frac:Math.min(1,Math.max(0,1-left/total))};
+}
+function bdayInfo(m){
+  if(!m.nascita) return null;
+  const b=new Date(m.nascita+"T12:00:00"), t=new Date(); t.setHours(12,0,0,0);
+  let n=new Date(t.getFullYear(),b.getMonth(),b.getDate(),12); if(n<t) n=new Date(t.getFullYear()+1,b.getMonth(),b.getDate(),12);
+  const days=Math.round((n-t)/864e5);
+  return {days, label:n.toLocaleDateString("it-IT",{day:"numeric",month:"long"}), age:n.getFullYear()-b.getFullYear()};
+}
+function ringSvg(frac,color){ const C=226.2; return `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="#E3F8FC" stroke-width="9"/><circle cx="42" cy="42" r="36" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>`; }
+function renderFamily(){
+  const html=FAM.map(m=>{
+    const d=dueInfo(m), b=bdayInfo(m);
+    const isB = b && b.days<=30;
+    let ring, line;
+    if(!d){ ring=`<div class="ring">${ringSvg(0,"#3398CD")}<b>–</b></div>`; line="Aggiungi la data dell’ultima igiene per vedere il richiamo."; }
+    else{
+      const col=d.left<0?"#9a3b3b":d.left<=21?"#b5731d":"#3398CD";
+      const nd=d.next.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
+      ring=`<div class="ring">${ringSvg(d.frac,col)}<b>${d.left<0?(-d.left)+"<small>giorni fa</small>":d.left===0?"Oggi":d.left+"<small>giorni</small>"}</b></div>`;
+      line = d.left<0?`Richiamo scaduto: era previsto il ${nd}.`:d.left===0?"Il richiamo di igiene è oggi.":`Prossimo richiamo di igiene il ${nd}.`;
+    }
+    const badge = isB ? `<span class="badge">${b.days===0?"Compleanno oggi":"Compleanno il "+b.label}</span>` : "";
+    const msg=`Buongiorno, vorrei prenotare il richiamo di igiene GBT${m.rel==="Io"?"":" per "+(m.nome||"un familiare")}${m.nome&&m.rel==="Io"?" (sono "+m.nome+")":""}.`;
+    return `<article class="member ${isB?"bday":""}">${ring}
+      <div><h3>${escH(memberName(m))}${m.rel!=="Io"&&m.nome?` <span class="meta" style="font-family:var(--body);font-size:12.5px">· ${escH(m.rel)}</span>`:""}${badge}</h3>
+      <p class="meta">${line}${isB?"<br>Se la clinica ti ha mandato un codice auguri, salvalo qui sotto.":""}</p></div>
+      <div class="btnrow"><a class="btn sm" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Prenota il richiamo</a><button type="button" class="btn ghost sm" data-fedit="${escH(m.id)}">Modifica</button></div></article>`;
+  }).join("");
+  document.getElementById("famList").innerHTML = html || `<div class="card meta">Aggiungi te e i tuoi familiari per seguire i richiami di ciascuno.</div>`;
+  const opts=FAM.map(m=>`<option value="${escH(m.id)}">${escH(memberName(m))}${m.rel!=="Io"?" ("+escH(m.rel)+")":""}</option>`).join("");
+  const w=document.getElementById("wWho"), cur=w.value; w.innerHTML=opts||`<option value="">Io</option>`; if(FAM.some(m=>m.id===cur)) w.value=cur;
+  const bw=document.getElementById("bWho"), bcur=bw.value; bw.innerHTML=opts+`<option value="">Un’altra persona</option>`; if(bcur!==undefined&&[...bw.options].some(o=>o.value===bcur)) bw.value=bcur;
+}
+function openFam(id){
+  const m=FAM.find(x=>x.id===id);
+  document.getElementById("famTitle").textContent = m?"Modifica "+memberName(m):"Aggiungi familiare";
+  document.getElementById("fId").value = m?m.id:"";
+  document.getElementById("fNome").value = m?m.nome:"";
+  document.getElementById("fRel").value = m?m.rel:(FAM.some(x=>x.rel==="Io")?"Figlio/a":"Io");
+  document.getElementById("fNascita").value = m?m.nascita:"";
+  document.getElementById("fLast").value = m?m.last:"";
+  const r=document.getElementById("fi"+(m?m.int:6)); if(r) r.checked=true;
+  document.getElementById("fDel").hidden = !m;
+  document.getElementById("fErr").style.display="none";
+  document.getElementById("famDlg").showModal();
+}
+document.getElementById("famAdd").onclick=()=>openFam(null);
+document.getElementById("fCancel").onclick=()=>document.getElementById("famDlg").close();
+document.getElementById("fSave").onclick=()=>{
+  const nome=document.getElementById("fNome").value.trim(), rel=document.getElementById("fRel").value;
+  if(!nome){ document.getElementById("fErr").style.display="block"; document.getElementById("fNome").focus(); return; }
+  const id=document.getElementById("fId").value || ("m"+Date.now().toString(36));
+  const m={id,nome,rel,nascita:document.getElementById("fNascita").value,last:document.getElementById("fLast").value,int:+document.querySelector('input[name=fInt]:checked').value};
+  const i=FAM.findIndex(x=>x.id===id); if(i>=0) FAM[i]=m; else FAM.push(m);
+  saveFam(); renderFamily(); syncBookingWho(); document.getElementById("famDlg").close(); toast("Profilo salvato su questo telefono");
+};
+document.getElementById("fDel").onclick=e=>{
+  const b=e.currentTarget; if(b.dataset.c!=="1"){ b.dataset.c="1"; b.textContent="Conferma"; setTimeout(()=>{b.dataset.c="";b.textContent="Elimina";},4000); return; }
+  const id=document.getElementById("fId").value; FAM=FAM.filter(x=>x.id!==id); WALLET=WALLET.filter(w=>w.who!==id);
+  saveFam(); saveWallet(); renderFamily(); renderWallet(); document.getElementById("famDlg").close(); toast("Familiare eliminato");
+};
+document.getElementById("famList").addEventListener("click",e=>{ const b=e.target.closest("[data-fedit]"); if(b) openFam(b.dataset.fedit); });
+
+/* portafoglio codici */
+const CODE_RE=/^[A-Z0-9]{2,8}-[A-Z]{1,6}-[A-Z0-9]{4}$/;
+function renderWallet(){
+  const el=document.getElementById("wList");
+  if(!WALLET.length){ el.innerHTML=""; return; }
+  el.innerHTML=WALLET.map((w,i)=>{ const m=FAM.find(x=>x.id===w.who);
+    return `<div class="wcard"><div><span class="c">${escH(w.code)}</span><small>${m?escH(memberName(m)):"Io"} · salvato il ${new Date(w.saved).toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</small></div>
+      <div class="acts"><button type="button" class="btn sm" data-wshow="${i}">Mostra</button><button type="button" class="btn ghost sm" data-wdel="${i}" aria-label="Rimuovi codice">Rimuovi</button></div></div>`;}).join("");
+}
+document.getElementById("wCode").addEventListener("input",e=>{ e.target.value=e.target.value.toUpperCase().replace(/\s+/g,""); document.getElementById("wErr").style.display="none"; });
+document.getElementById("wForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const code=document.getElementById("wCode").value.trim().toUpperCase();
+  if(!CODE_RE.test(code)){ document.getElementById("wErr").style.display="block"; return; }
+  if(WALLET.some(w=>w.code===code)){ toast("Codice già salvato"); return; }
+  WALLET.unshift({code,who:document.getElementById("wWho").value,saved:Date.now()}); saveWallet(); renderWallet();
+  document.getElementById("wCode").value=""; toast("Codice salvato");
+});
+document.getElementById("wList").addEventListener("click",e=>{
+  const s=e.target.closest("[data-wshow]"), d=e.target.closest("[data-wdel]");
+  if(s){ const w=WALLET[+s.dataset.wshow], m=FAM.find(x=>x.id===w.who);
+    document.getElementById("sWho").textContent=(m?memberName(m):"Io")+" · Cliniche Dentali Nicastro";
+    document.getElementById("sCode").textContent=w.code; document.getElementById("showDlg").showModal(); }
+  if(d){ if(d.dataset.c!=="1"){ d.dataset.c="1"; d.textContent="Conferma"; setTimeout(()=>{d.dataset.c="";d.textContent="Rimuovi";},4000); return; }
+    WALLET.splice(+d.dataset.wdel,1); saveWallet(); renderWallet(); }
+});
+document.getElementById("sClose").onclick=()=>document.getElementById("showDlg").close();
+
+/* prenotazione per un familiare */
+function syncBookingWho(){
+  const id=document.getElementById("bWho").value, m=FAM.find(x=>x.id===id);
+  if(m&&m.nome) document.getElementById("bName").value=m.nome+(m.rel==="Io"?"":"");
+  updateBooking();
+}
+document.getElementById("bWho").addEventListener("change",()=>{ const m=FAM.find(x=>x.id===document.getElementById("bWho").value); document.getElementById("bName").value=m&&m.nome?m.nome:""; updateBooking(); });
+
+/* test ATM */
+function updateAtm(){
+  const k = document.querySelectorAll("#atm input:checked").length;
+  const res = document.getElementById("atmRes");
+  const msg = encodeURIComponent("Buongiorno, vorrei prenotare una valutazione ATM.");
+  if(k===0){ res.innerHTML = "Nessuna voce selezionata. Durante la prima visita controlliamo comunque ATM e muscoli masticatori."; }
+  else { res.innerHTML = `<b>${k} ${k===1?"segnale":"segnali"} su 5.</b> Una valutazione ATM può aiutarti a capire la causa. Dentista e osteopata lavorano insieme, con un approccio conservativo.<div class="btnrow"><a class="btn wa" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Prenota una valutazione ATM</a></div>`; }
+}
+document.querySelectorAll("#atm input").forEach(c=>c.addEventListener("change",updateAtm));
+
+/* team */
+const DOCS = [["Dott. Davide Cavallaro","Conservativa, endodonzia e protesi"],["Dott. Edoardo De Meo","Ortognatodonzia pediatrica e adulti"],["Dott.ssa Tatiana Alekseenko","Ortognatodonzia pediatrica e adulti"],["Dott.ssa Maria Rosa Curcio","Odontoiatra e chirurgia orale"],["Dott.ssa Gaia Petrini","Odontoiatra e chirurgia orale"],["Dott.ssa Chiara Conciani","Odontoiatra"],["Dott.ssa Virginia Tantari","Igienista dentale"],["Dott. Giacomo Gigliucci","Medicina estetica"],["Dott.ssa Chiara Gigliucci","Biologa nutrizionista"],["Dott.ssa Michelina Gallo","Naturopata"],["Dott. Davide Mendicino","Osteopata"]];
+const STAFF = [["Dott.ssa Lucrezia Calderaro","Co-founder · PR e comunicazione"],["Gabriele","Direttore amministrativo"],["Beatrice Nicastro","Strategy manager"],["Letizia","Segreteria front office"],["Caterina","Segreteria front office"],["Martina","Assistente alla poltrona"],["Meri","Assistente alla poltrona"]];
+const ppl = a => a.map(([n,r])=>`<div class="person"><b>${n}</b><span>${r}</span></div>`).join("");
+document.getElementById("docs").innerHTML = ppl(DOCS);
+document.getElementById("staff").innerHTML = ppl(STAFF);
+
+/* router */
+const VIEWS = ["home","cure","prenota","sedi","perte","soggiorno","urgenza","team"];
+const TABOF = {soggiorno:"home",urgenza:"home",team:"home"};
+function route(){
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  document.querySelectorAll(".view").forEach(el=>el.classList.toggle("on", el.id==="v-"+v));
+  const tab = TABOF[v]||v;
+  document.querySelectorAll("nav.tabs a").forEach(a=>{ if(a.dataset.v===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  window.scrollTo(0,0);
+}
+function go(v){ location.hash = v; }
+window.addEventListener("hashchange", route);
+
+function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200); }
+
+
+/* appuntamenti: arrivano con il link della clinica e vanno nel calendario */
+const SEDE_KEYS={tanucci:0,"cento-stelle":1,centostelle:1,cento:1,spezzano:2,calabria:2};
+function sedeIndex(v){ v=String(v||"").toLowerCase().replace(/[^a-z]/g,""); for(const k in SEDE_KEYS){ if(v.includes(k.replace(/-/g,""))) return SEDE_KEYS[k]; } return -1; }
+function parseDate(v){ v=String(v||"").trim(); let m;
+  if((m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  if((m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/))){ const y=m[3].length===2?"20"+m[3]:m[3]; return `${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
+  return null; }
+function parseTime(v){ v=String(v||"").trim(); let m;
+  if((m=v.match(/^(\d{1,2})[:.h](\d{2})$/))||(m=v.match(/^(\d{1,2})(\d{2})$/))){ const h=+m[1], mi=+m[2]; if(h<24&&mi<60) return String(h).padStart(2,"0")+":"+m[2]; }
+  return null; }
+// ora italiana -> istante UTC (gestisce l'ora legale)
+function romeToDate(day,time){
+  const [y,mo,d]=day.split("-").map(Number), [h,mi]=time.split(":").map(Number);
+  let t=Date.UTC(y,mo-1,d,h,mi);
+  for(let i=0;i<2;i++){
+    const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t));
+    const g=k=>+p.find(x=>x.type===k).value;
+    const shown=Date.UTC(g("year"),g("month")-1,g("day"),g("hour"),g("minute"));
+    t-= (shown-Date.UTC(y,mo-1,d,h,mi));
+  }
+  return new Date(t);
+}
+let APPTS = store.get("cdn_appts", []);
+const saveAppts=()=>store.set("cdn_appts",APPTS);
+function apptFromURL(){
+  let q;
+  try{ q=new URLSearchParams(location.search); }catch(e){ return null; }
+  if(!q.get("d")||!q.get("o")) return null;
+  const day=parseDate(q.get("d")), time=parseTime(q.get("o"));
+  if(!day||!time) return null;
+  const si=sedeIndex(q.get("s"));
+  return { id:day+"T"+time+"-"+(si<0?"x":si), day, time, sede: si, tipo:(q.get("t")||"").slice(0,80), nome:(q.get("n")||"").slice(0,60), durata: Math.min(480,Math.max(15,parseInt(q.get("m"))||60)), medico:(q.get("dr")||"").slice(0,60), saved:Date.now() };
+}
+function apptTitle(a){ return a.tipo ? a.tipo : "Appuntamento"; }
+function apptWhen(a){ const d=romeToDate(a.day,a.time); return d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"})+" alle "+a.time; }
+function apptWhere(a){ const s=SEDI[a.sede]; return s? `${s.name} · ${s.addr}` : "Cliniche Dentali Nicastro"; }
+function apptDetails(a){ const s=SEDI[a.sede];
+  return [a.nome?("Paziente: "+a.nome):"", a.medico?("Con: "+a.medico):"", "Per spostare o annullare: WhatsApp 351 385 8998"+(s?(" · Tel. "+s.phones[0][0]):""), "Cliniche Dentali Nicastro"].filter(Boolean).join("\n"); }
+const icsDate=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+const icsEsc=t=>String(t).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+function icsFor(a){
+  const st=romeToDate(a.day,a.time), en=new Date(st.getTime()+a.durata*60000);
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Cliniche Dentali Nicastro//App pazienti//IT","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+    "UID:"+a.id+"@clinichedentalinicastro.it","DTSTAMP:"+icsDate(new Date()),"DTSTART:"+icsDate(st),"DTEND:"+icsDate(en),
+    "SUMMARY:"+icsEsc("Cliniche Dentali Nicastro · "+apptTitle(a)),"LOCATION:"+icsEsc(apptWhere(a)),"DESCRIPTION:"+icsEsc(apptDetails(a)),
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("Domani: "+apptTitle(a)+" alle "+a.time),"TRIGGER:-P1D","END:VALARM",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(apptTitle(a)+" alle "+a.time),"TRIGGER:-PT2H","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+}
+function gcalUrl(a){
+  const st=romeToDate(a.day,a.time), en=new Date(st.getTime()+a.durata*60000);
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Cliniche Dentali Nicastro · "+apptTitle(a))+"&dates="+icsDate(st)+"/"+icsDate(en)+"&ctz=Europe/Rome&location="+encodeURIComponent(apptWhere(a))+"&details="+encodeURIComponent(apptDetails(a));
+}
+function downloadIcs(a){
+  const ics=icsFor(a), name="appuntamento-nicastro-"+a.day+".ics";
+  const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  try{
+    if(isIOS){ location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics); return; }
+    const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
+    const l=document.createElement("a"); l.href=url; l.download=name; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(e){ toast("Non riesco ad aprire il calendario: usa Google Calendar"); }
+}
+const isPast=a=>romeToDate(a.day,a.time).getTime()+a.durata*60000 < Date.now();
+function renderAppts(){
+  APPTS.sort((x,y)=>(x.day+x.time).localeCompare(y.day+y.time));
+  const up=APPTS.filter(a=>!isPast(a)), past=APPTS.filter(isPast).slice(-3).reverse();
+  const card=a=>{ const d=romeToDate(a.day,a.time);
+    const mon=d.toLocaleDateString("it-IT",{month:"short",timeZone:"Europe/Rome"}).replace(".",""), dd=d.toLocaleDateString("it-IT",{day:"numeric",timeZone:"Europe/Rome"});
+    return `<article class="appt ${isPast(a)?"past":""}"><div class="cal"><small>${escH(mon)}</small><b>${escH(dd)}</b></div>
+      <div><h3>${escH(apptTitle(a))}${a.nome?` <span class="meta" style="font-family:var(--body);font-size:12.5px">· ${escH(a.nome)}</span>`:""}</h3><p class="meta">${escH(apptWhen(a))}<br>${escH(SEDI[a.sede]?SEDI[a.sede].name:"Sede da confermare")}</p></div>
+      ${isPast(a)?"":`<div class="btnrow"><button type="button" class="btn sm" data-aics="${escH(a.id)}">Aggiungi al calendario</button><a class="btn ghost sm" href="${gcalUrl(a)}" target="_blank" rel="noopener">Google</a><button type="button" class="btn ghost sm" data-adel="${escH(a.id)}">Rimuovi</button></div>`}</article>`; };
+  document.getElementById("apptList").innerHTML = up.length||past.length ? up.map(card).join("")+past.map(card).join("")
+    : `<div class="card meta">Quando la segreteria ti manda la conferma su WhatsApp, tocca il link: l’appuntamento compare qui e puoi aggiungerlo al calendario del telefono.</div>`;
+  const nx=up[0], box=document.getElementById("nextAppt");
+  if(nx){ box.hidden=false; box.innerHTML=`<p class="eyebrow">Il tuo prossimo appuntamento</p><h3 style="font-size:24px">${escH(apptTitle(nx))}</h3><p class="meta" style="margin:0">${escH(apptWhen(nx))}<br>${escH(apptWhere(nx))}</p><div class="btnrow" style="margin-top:0"><button type="button" class="btn sm" data-aics="${escH(nx.id)}" style="background:#fff;color:var(--ink)">Aggiungi al calendario</button><a class="btn ghost sm" href="#perte">Tutti gli appuntamenti</a></div>`; }
+  else box.hidden=true;
+}
+document.addEventListener("click",e=>{
+  const i=e.target.closest("[data-aics]"), d=e.target.closest("[data-adel]");
+  if(i){ const a=APPTS.find(x=>x.id===i.dataset.aics); if(a) downloadIcs(a); }
+  if(d){ if(d.dataset.c!=="1"){ d.dataset.c="1"; d.textContent="Conferma"; setTimeout(()=>{d.dataset.c="";d.textContent="Rimuovi";},4000); return; }
+    APPTS=APPTS.filter(x=>x.id!==d.dataset.adel); saveAppts(); renderAppts(); }
+});
+let CURRENT=null;
+document.getElementById("adIcs").onclick=()=>{ if(CURRENT) downloadIcs(CURRENT); };
+document.getElementById("adClose").onclick=()=>document.getElementById("apptDlg").close();
+function receiveAppt(){
+  const a=apptFromURL(); if(!a) return;
+  const i=APPTS.findIndex(x=>x.id===a.id); if(i>=0) APPTS[i]={...APPTS[i],...a}; else APPTS.push(a);
+  saveAppts(); renderAppts(); CURRENT=a;
+  document.getElementById("adTitle").textContent=apptTitle(a)+(a.nome?" · "+a.nome:"");
+  document.getElementById("adWhen").textContent=apptWhen(a);
+  document.getElementById("adWhere").textContent=apptWhere(a);
+  document.getElementById("adGoogle").href=gcalUrl(a);
+  try{ history.replaceState(null,"",location.pathname+"#home"); }catch(e){}
+  setTimeout(()=>{ try{ document.getElementById("apptDlg").showModal(); }catch(e){} },150);
+}
+
+
+/* prenotazione online con disponibilità reale (AppuntamentiOnline / Quaderno Elettronico)
+   Inserire qui gli indirizzi delle pagine di prenotazione: uno per sede, oppure lo stesso per tutte. */
+const BOOKING_URLS = [
+  "", // Firenze · Tanucci
+  "", // Firenze · Cento Stelle
+  ""  // Spezzano A. (CS)
+];
+function renderBooking(){
+  const i=+document.querySelector('input[name=obs]:checked').value, url=BOOKING_URLS[i]||BOOKING_URLS.find(Boolean)||"";
+  const wrap=document.getElementById("obFrameWrap"), open=document.getElementById("obOpen");
+  if(!url){
+    wrap.innerHTML=`<div class="ph">La prenotazione online per questa sede non è ancora collegata. Nel frattempo scrivici su WhatsApp: ti rispondiamo con i primi posti liberi.</div>`;
+    open.parentElement.hidden=true; return;
+  }
+  open.parentElement.hidden=false; open.href=url;
+  if(wrap.dataset.url!==url){ wrap.dataset.url=url; wrap.innerHTML=`<iframe src="${escH(url)}" title="Prenotazione online ${escH(SEDI[i].name)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`; }
+}
+document.querySelectorAll('input[name=obs]').forEach(r=>r.addEventListener("change",renderBooking));
+function setBookMode(){
+  const wa=document.getElementById("bmWa").checked;
+  document.getElementById("onlinePanel").hidden=wa; document.getElementById("waPanel").hidden=!wa;
+}
+document.querySelectorAll('input[name=bookMode]').forEach(r=>r.addEventListener("change",setBookMode));
+
+/* avvio */
+renderFamily(); renderWallet(); renderAppts(); renderBooking(); setBookMode(); receiveAppt();
+(function(){ const me=FAM.find(x=>x.rel==="Io"); let n=null; try{n=localStorage.getItem("cdn_name");}catch(e){}
+  if(me&&me.nome){ document.getElementById("bWho").value=me.id; document.getElementById("bName").value=me.nome; }
+  else if(n) document.getElementById("bName").value=n; })();
+showT("t-prev"); updateBooking(); updateAtm(); renderSedi(); route();
+setInterval(renderSedi, 60000);
+
+/* installazione sulla schermata Home */
+(function(){
+  const card=document.getElementById("installCard");
+  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  let dismissed=false; try{ dismissed = localStorage.getItem("cdn_install_dismissed")==="1"; }catch(e){}
+  if(standalone || dismissed) return;
+  const ua=navigator.userAgent||"";
+  const isIOS=/iPhone|iPad|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  if(isIOS){
+    document.getElementById("installText").innerHTML = "Su iPhone: apri questa pagina con <b>Safari</b>, tocca il tasto <b>Condividi</b> (il quadrato con la freccia) e poi <b>Aggiungi alla schermata Home</b>.";
+    card.hidden=false;
+  }
+  let deferred=null;
+  window.addEventListener("beforeinstallprompt", e=>{
+    e.preventDefault(); deferred=e;
+    document.getElementById("installText").textContent="La apri con un tocco, come le altre app, anche senza connessione.";
+    document.getElementById("installBtnRow").hidden=false; card.hidden=false;
+  });
+  document.getElementById("installBtn").onclick=async()=>{
+    if(!deferred) return; deferred.prompt();
+    try{ const r=await deferred.userChoice; if(r.outcome==="accepted") card.hidden=true; }catch(e){}
+    deferred=null;
+  };
+  document.getElementById("installClose").onclick=()=>{ card.hidden=true; try{ localStorage.setItem("cdn_install_dismissed","1"); }catch(e){} };
+  window.addEventListener("appinstalled", ()=>{ card.hidden=true; });
+})();
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+
+</script>
+</body>
+</html>
